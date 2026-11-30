@@ -34,13 +34,12 @@ test('empty catalogs and duplicate identifiers are rejected', () => {
 
 test('mission themes are validated and do not change the simulation', () => {
   const classic = validateMission(fixture);
-  const pink = validateMission({ ...fixture, theme: 'pink' });
   assert.equal(classic.theme, 'classic');
-  assert.equal(pink.theme, 'pink');
-  assert.deepEqual(createGame(pink), createGame(classic));
-  const starWars = validateMission({ ...fixture, theme: 'star-wars' });
-  assert.equal(starWars.theme, 'star-wars');
-  assert.deepEqual(createGame(starWars), createGame(classic));
+  for (const theme of ['pink', 'voxel', 'star-wars']) {
+    const mission = validateMission({ ...fixture, theme });
+    assert.equal(mission.theme, theme);
+    assert.deepEqual(createGame(mission), createGame(classic));
+  }
   for (const theme of ['unknown', null, '', 42, {}]) {
     assert.throws(() => validateMission({ ...fixture, theme }), /theme/);
   }

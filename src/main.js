@@ -3,6 +3,7 @@ import { createGame, stepGame, WORLD, RADII } from './game/core.js';
 import { createRenderer } from './render.js';
 import { missions } from './missions/catalog.js';
 import { RALLY } from './game/rally.js';
+import { createHighScores } from './high-scores.js';
 
 const canvas = document.querySelector('#game');
 const render = createRenderer(canvas);
@@ -13,6 +14,8 @@ const oiiaTrack = document.querySelector('#oiia-track');
 oiiaTrack.volume = 0.35;
 const status = document.querySelector('[data-testid="game-status"]');
 const score = document.querySelector('[data-testid="score"]');
+const bestScore = document.querySelector('[data-testid="best-score"]');
+const highScores = createHighScores();
 const lives = document.querySelector('[data-testid="lives"]');
 const fieldValue = document.querySelector('[data-testid="field-value"]');
 const fieldLabel = document.querySelector('#field-label');
@@ -93,6 +96,7 @@ function updateHud() {
 }
 
 function finish() {
+  bestScore.textContent = highScores.record(settings.id, state.score);
   missionPicker.disabled = false;
   mode = 'ended';
   held.clear();
@@ -163,6 +167,7 @@ const masthead = { eyebrow: document.querySelector('.masthead .eyebrow'), editio
 const mastheadDefaults = { eyebrow: masthead.eyebrow.textContent, edition: masthead.edition.textContent };
 
 function updateMissionBriefing() {
+  bestScore.textContent = highScores.get(settings.id);
   document.documentElement.dataset.theme = settings.theme;
   const starWars = settings.theme === 'star-wars';
   masthead.eyebrow.textContent = starWars ? 'Давным-давно в далёкой-далёкой галактике…' : mastheadDefaults.eyebrow;

@@ -45,11 +45,20 @@ function drawDeathStar(ctx) {
   ctx.restore();
 }
 
-function drawRock(ctx, rock, palette) {
-  // Cratered space rock; the outline jitter is stable per asteroid id.
+// Large rocks split along this seam (see resolveHits); it follows the rock's local x axis.
+function drawSeam(ctx, palette) {
+  ctx.clip();
+  ctx.strokeStyle = palette.shot;
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(-RADII[3], 0); ctx.lineTo(-15, 0); ctx.lineTo(-7, -3);
+  ctx.lineTo(4, 3); ctx.lineTo(14, 0); ctx.lineTo(RADII[3], 0);
+  ctx.stroke();
+}
+
+// Irregular outline whose jitter is stable per asteroid id.
+function rockOutline(ctx, rock) {
   const radius = RADII[rock.size];
-  ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
-  ctx.strokeStyle = palette.rock; ctx.fillStyle = palette.rockFill;
   ctx.beginPath();
   for (let vertex = 0; vertex < 11; vertex++) {
     const angle = vertex / 11 * Math.PI * 2;
@@ -57,12 +66,25 @@ function drawRock(ctx, rock, palette) {
     if (vertex === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
     else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
   }
-  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.closePath();
+}
+
+function drawRock(ctx, rock, palette) {
+  // Cratered space rock; the outline jitter is stable per asteroid id.
+  const radius = RADII[rock.size];
+  ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.strokeStyle = palette.rock; ctx.fillStyle = palette.rockFill;
+  rockOutline(ctx, rock);
+  ctx.fill(); ctx.stroke();
   ctx.fillStyle = palette.crater;
   for (let k = 0; k < rock.size + 1; k++) {
     const a = rock.id * 2.1 + k * 2.4;
     const d = radius * (0.2 + 0.35 * ((k * 0.37 + rock.id * 0.11) % 1));
     ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, radius * 0.14, 0, Math.PI * 2); ctx.fill();
+  }
+  if (rock.size === 3) {
+    rockOutline(ctx, rock);
+    drawSeam(ctx, palette);
   }
 }
 
@@ -195,15 +217,7 @@ export function createRenderer(canvas) {
           if (vertex === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        if (rock.size === 3) {
-          ctx.clip();
-          ctx.strokeStyle = palette.shot;
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-RADII[3], 0); ctx.lineTo(-15, 0); ctx.lineTo(-7, -3);
-          ctx.lineTo(4, 3); ctx.lineTo(14, 0); ctx.lineTo(RADII[3], 0);
-          ctx.stroke();
-        }
+        if (rock.size === 3) drawSeam(ctx, palette);
       }, !['survival', 'dream-rally'].includes(state.settings.mode));
     }
     ctx.fillStyle = palette.shot;

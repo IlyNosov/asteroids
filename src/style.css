@@ -351,3 +351,10 @@ progress::-moz-progress-bar { background: var(--mint); }
 [data-theme="star-wars"] .page-footer, [data-theme="star-wars"] .page-footer a { color: #a8a68f; }
 [data-theme="star-wars"] .beacon, [data-theme="star-wars"] .status-dot { background: #ff3b30; box-shadow: 0 0 12px #ff3b3080; }
 [data-theme="star-wars"] progress, [data-theme="star-wars"] progress::-webkit-progress-bar { background: #2e2c1f; }
+
+.gravity-hud { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 14px 20px; border-top: 1px solid #57466f; background: #211b30; color: #c7b7df; font: 10px/1.6 ui-monospace, monospace; }
+.gravity-hud strong { color: #dac0ff; }
+.gravity-hud b { color: #f2eaff; font-size: 13px; }
+.gravity-hud[data-phase="warning"], .gravity-hud[data-phase="surge"] { background: #32251b; border-color: #9a6935; }
+.gravity-hud[data-phase="warning"] strong, .gravity-hud[data-phase="surge"] strong { color: #ffd29a; }
+@media (max-width: 560px) { .gravity-hud { padding: 12px; gap: 8px; } .gravity-hud > strong { width: 100%; } }

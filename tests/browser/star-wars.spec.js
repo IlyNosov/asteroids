@@ -55,6 +55,8 @@ test('a long Star Wars briefing stays inside the arena on a 320px screen', async
   expect(overlay.top).toBeGreaterThanOrEqual(arena.top - 0.5);
   expect(overlay.bottom).toBeLessThanOrEqual(arena.bottom + 0.5);
   // The control under the arena must receive its own clicks, not the start button's.
+  // Other panels can push it below a 780px viewport, and elementFromPoint only sees the viewport.
+  await page.locator('#switch-mode').scrollIntoViewIfNeeded();
   const covered = await page.locator('#switch-mode').evaluate(button => {
     const { left, top, width, height } = button.getBoundingClientRect();
     return document.elementFromPoint(left + width / 2, top + height / 2)?.closest('button')?.id;

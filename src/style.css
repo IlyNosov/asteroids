@@ -162,7 +162,8 @@ h1 { font-size: clamp(38px, 5vw, 68px); letter-spacing: -.055em; line-height: .9
 
 .arena { position: relative; z-index: 3; background: #080e18; }
 canvas { width: 100%; height: auto; display: block; outline-offset: -4px !important; }
-.overlay { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; background: #070c1599; backdrop-filter: blur(3px); }
+/* The briefing scrolls inside the arena instead of spilling over the controls below it. */
+.overlay { position: absolute; inset: 0; display: grid; place-items: safe center; overflow-y: auto; overscroll-behavior: contain; padding: 16px; background: #070c1599; backdrop-filter: blur(3px); }
 [hidden] { display: none !important; }
 :root:not([data-escape]) .escape-only,
 :root[data-escape] .mission-only { display: none; }
@@ -280,6 +281,7 @@ progress::-moz-progress-bar { background: var(--mint); }
 [data-theme="star-wars"] .arena { background: #020306; }
 [data-theme="star-wars"] .overlay { background: #000000b3; }
 [data-theme="star-wars"] .overlay h2 { color: var(--mint); text-transform: uppercase; letter-spacing: .04em; }
+@media (max-width: 560px) { [data-theme="star-wars"] .overlay h2 { letter-spacing: -.02em; font-size: 22px; } }
 [data-theme="star-wars"] .overlay p { color: #e8e3b0; }
 [data-theme="star-wars"] .primary { color: #000; text-transform: uppercase; letter-spacing: .08em; }
 [data-theme="star-wars"] .primary:hover { background: #fff27a; }

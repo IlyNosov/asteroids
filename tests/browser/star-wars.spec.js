@@ -42,3 +42,26 @@ test('Star Wars mission ends with themed titles', async ({ page }) => {
   });
   await expect(page.getByRole('heading', { name: 'Империя наносит ответный удар' })).toBeVisible();
 });
+
+test('a long Star Wars briefing stays inside the arena on a 320px screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto('/?mission=death-star-trench');
+  const box = selector => page.locator(selector).evaluate(element => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return { top, bottom };
+  });
+  const arena = await box('.arena');
+  const overlay = await box('#overlay');
+  expect(overlay.top).toBeGreaterThanOrEqual(arena.top - 0.5);
+  expect(overlay.bottom).toBeLessThanOrEqual(arena.bottom + 0.5);
+  // The control under the arena must receive its own clicks, not the start button's.
+  const covered = await page.locator('#switch-mode').evaluate(button => {
+    const { left, top, width, height } = button.getBoundingClientRect();
+    return document.elementFromPoint(left + width / 2, top + height / 2)?.closest('button')?.id;
+  });
+  expect(covered).toBe('switch-mode');
+  const start = page.getByRole('button', { name: 'Начать полёт', exact: true });
+  await start.scrollIntoViewIfNeeded();
+  await start.click();
+  await expect(page.getByTestId('game-status')).toHaveText('Полёт идёт');
+});

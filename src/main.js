@@ -96,7 +96,9 @@ function finish() {
   held.clear();
   const won = state.status === 'won';
   status.textContent = won ? 'Миссия выполнена' : 'Полёт завершён';
-  overlayTitle.textContent = state.rally ? (won ? 'Hi, Barbie! Ты дома.' : 'Вечеринка подождёт') : status.textContent;
+  overlayTitle.textContent = state.rally ? (won ? 'Hi, Barbie! Ты дома.' : 'Вечеринка подождёт')
+    : settings.theme === 'star-wars' ? (won ? 'Звезда Смерти уничтожена!' : 'Империя наносит ответный удар')
+    : status.textContent;
   overlayTag.textContent = won ? 'ЦЕЛЬ ДОСТИГНУТА' : 'РАЗБОР ВЫЛЕТА';
   const result = state.settings.mode === 'survival' ? (state.settings.ufoEnabled ? 'Вы пережили атаку НЛО.' : 'Вы выдержали весь поток.') : 'Сектор очищен.';
   overlayCopy.textContent = state.rally
@@ -140,8 +142,14 @@ function togglePause() {
   if (mode === 'playing') canvas.focus();
 }
 
+const masthead = { eyebrow: document.querySelector('.masthead .eyebrow'), edition: document.querySelector('.edition-number') };
+const mastheadDefaults = { eyebrow: masthead.eyebrow.textContent, edition: masthead.edition.textContent };
+
 function updateMissionBriefing() {
   document.documentElement.dataset.theme = settings.theme;
+  const starWars = settings.theme === 'star-wars';
+  masthead.eyebrow.textContent = starWars ? 'Давным-давно в далёкой-далёкой галактике…' : mastheadDefaults.eyebrow;
+  masthead.edition.textContent = starWars ? 'IV' : mastheadDefaults.edition;
   document.querySelector('#mission-title').textContent = settings.title;
   document.querySelector('#mission-description').textContent = settings.description;
   document.querySelector('#mission-difficulty').textContent = settings.mode === 'dream-rally' ? '3 этапа · ' + settings.durationSeconds + ' с' : settings.mode === 'clear' ? 'Одна волна' : settings.mode === 'survival' ? 'Поток · ' + settings.durationSeconds + ' с' : 'Бесконечные волны';

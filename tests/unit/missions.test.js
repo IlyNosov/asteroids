@@ -38,6 +38,9 @@ test('mission themes are validated and do not change the simulation', () => {
   assert.equal(classic.theme, 'classic');
   assert.equal(pink.theme, 'pink');
   assert.deepEqual(createGame(pink), createGame(classic));
+  const starWars = validateMission({ ...fixture, theme: 'star-wars' });
+  assert.equal(starWars.theme, 'star-wars');
+  assert.deepEqual(createGame(starWars), createGame(classic));
   for (const theme of ['unknown', null, '', 42, {}]) {
     assert.throws(() => validateMission({ ...fixture, theme }), /theme/);
   }

@@ -14,7 +14,72 @@ const PALETTES = {
     shot: '#fff0aa', flame: '#ffb5e1',
     ship: '#fff0fa', shipFill: '#ed2595',
   },
+  'star-wars': {
+    background: '#020306', grid: null, star: '#ffffff', faintStar: '#5b6270',
+    breastOutline: '#ffd9c4', breastFill: '#c98473', areola: '#8a4b50',
+    shot: '#ff3b30', flame: '#ffb347',
+    ship: '#e9ecef', shipFill: '#6b717a',
+  },
 };
+
+// Star Wars theme: Death Star in the sky, X-wing for the player, TIE fighters for enemies.
+function drawDeathStar(ctx) {
+  const x = 800, y = 118, r = 84;
+  ctx.save();
+  const shade = ctx.createRadialGradient(x - 30, y - 34, 10, x, y, r);
+  shade.addColorStop(0, '#8b9097'); shade.addColorStop(0.7, '#4a4e55'); shade.addColorStop(1, '#202227');
+  ctx.fillStyle = shade;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.clip();
+  ctx.strokeStyle = '#1a1c20'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x - r, y + 4); ctx.lineTo(x + r, y + 4); ctx.stroke();
+  ctx.strokeStyle = '#5c6068'; ctx.lineWidth = 0.6;
+  for (const band of [22, 44, 66]) {
+    for (const side of [-1, 1]) {
+      ctx.beginPath(); ctx.moveTo(x - r, y + 4 + side * band); ctx.lineTo(x + r, y + 4 + side * band); ctx.stroke();
+    }
+  }
+  // Superlaser dish
+  ctx.fillStyle = '#33363c'; ctx.strokeStyle = '#6d727a'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(x - 30, y - 30, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x - 30, y - 30, 11, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#7dff8a'; ctx.beginPath(); ctx.arc(x - 30, y - 30, 2.5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+
+function drawXWing(ctx, palette) {
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = palette.ship; ctx.fillStyle = palette.shipFill; ctx.lineWidth = 1.6;
+  // S-foils in attack position: wings with laser cannons at the tips.
+  for (const side of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(-4, side * 2); ctx.lineTo(-9, side * 15); ctx.lineTo(-3, side * 15); ctx.lineTo(3, side * 3); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-9, side * 15); ctx.lineTo(10, side * 15); ctx.stroke();
+    ctx.fillStyle = '#c0392b'; ctx.fillRect(-6, side * 15 - 1, 4, 2); ctx.fillStyle = palette.shipFill;
+  }
+  ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(4, -3); ctx.lineTo(-11, -3.5); ctx.lineTo(-11, 3.5); ctx.lineTo(4, 3); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1b2430'; ctx.fillRect(-1, -1.6, 6, 3.2);
+}
+
+function drawTie(ctx) {
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#cfd3d8'; ctx.fillStyle = '#2b2f36'; ctx.lineWidth = 2;
+  for (const side of [-1, 1]) {
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = k / 6 * Math.PI * 2 + Math.PI / 6;
+      const px = side * 20 + Math.cos(a) * 4, py = Math.sin(a) * 22;
+      if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(side * 9, 0); ctx.lineTo(side * 18, 0); ctx.stroke();
+  }
+  ctx.fillStyle = '#4b5059';
+  ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = '#9aa1ab'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.stroke();
+}
 
 function drawBreasts(ctx, radius, palette) {
   // The outline is drawn in a 40-unit-wide frame and scales with the collision radius.
@@ -69,24 +134,28 @@ export function createRenderer(canvas) {
     const palette = PALETTES[theme] || PALETTES.classic;
     ctx.fillStyle = palette.background;
     ctx.fillRect(0, 0, WORLD.width, WORLD.height);
-    ctx.strokeStyle = palette.grid;
-    ctx.lineWidth = 0.5;
-    for (let x = 0; x < WORLD.width; x += 80) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD.height); ctx.stroke();
+    const starWars = theme === 'star-wars';
+    if (palette.grid) {
+      ctx.strokeStyle = palette.grid;
+      ctx.lineWidth = 0.5;
+      for (let x = 0; x < WORLD.width; x += 80) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD.height); ctx.stroke();
+      }
+      for (let y = 0; y < WORLD.height; y += 80) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD.width, y); ctx.stroke();
+      }
     }
-    for (let y = 0; y < WORLD.height; y += 80) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD.width, y); ctx.stroke();
-    }
-    for (let i = 0; i < 65; i++) {
+    for (let i = 0; i < (starWars ? 140 : 65); i++) {
       ctx.fillStyle = i % 4 === 0 ? palette.star : palette.faintStar;
       const x = (i * 137.3) % WORLD.width;
-      const y = (i * 97.7) % WORLD.height;
+      const y = ((starWars ? i * 211.9 : i * 97.7)) % WORLD.height;
       ctx.fillRect(x, y, 1.5, 1.5);
       if (theme === 'pink' && i % 4 === 0) {
         ctx.fillRect(x - 3, y, 7.5, 1.5);
         ctx.fillRect(x, y - 3, 1.5, 7.5);
       }
     }
+    if (starWars) drawDeathStar(ctx);
     if (state.rally) {
       for (const hazard of state.rally.hazards) {
         const active = hazard.age >= 0;
@@ -128,10 +197,19 @@ export function createRenderer(canvas) {
     }
     ctx.fillStyle = palette.shot;
     for (const shot of state.bullets) {
-      wrapped(shot, () => { ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill(); }, !['survival', 'dream-rally'].includes(state.settings.mode));
+      wrapped(shot, () => {
+        if (starWars) {
+          // Blaster bolt: a short streak along the flight direction.
+          ctx.rotate(Math.atan2(shot.vy, shot.vx));
+          ctx.fillRect(-9, -1.5, 18, 3);
+        } else {
+          ctx.beginPath(); ctx.arc(0, 0, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }, !['survival', 'dream-rally'].includes(state.settings.mode));
     }
     if (state.ufo) {
       wrapped(state.ufo, () => {
+        if (starWars) { drawTie(ctx); return; }
         ctx.strokeStyle = '#ff7da9'; ctx.fillStyle = '#48233e'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(0, 3, 25, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(0, -3, 12, 10, 0, Math.PI, 0); ctx.stroke();
@@ -139,7 +217,7 @@ export function createRenderer(canvas) {
         for (const x of [-13, 0, 13]) { ctx.beginPath(); ctx.arc(x, 3, 2, 0, Math.PI * 2); ctx.fill(); }
       }, false);
     }
-    ctx.fillStyle = '#ff628c';
+    ctx.fillStyle = starWars ? '#5dff6a' : '#ff628c';
     for (const shot of state.enemyBullets) {
       ctx.beginPath(); ctx.arc(shot.x, shot.y, 5, 0, Math.PI * 2); ctx.fill();
     }
@@ -159,6 +237,7 @@ export function createRenderer(canvas) {
         ctx.strokeStyle = palette.flame;
         ctx.beginPath(); ctx.moveTo(-10, -5); ctx.lineTo(-23 - Math.sin(state.elapsed * 45) * 5, 0); ctx.lineTo(-10, 5); ctx.stroke();
       }
+      if (starWars) { drawXWing(ctx, palette); return; }
       ctx.strokeStyle = palette.ship; ctx.fillStyle = palette.shipFill; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-11, -11); ctx.lineTo(-6, 0); ctx.lineTo(-11, 11); ctx.closePath();
       ctx.fill(); ctx.stroke();

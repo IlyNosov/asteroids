@@ -16,7 +16,7 @@ const PALETTES = {
   },
   'star-wars': {
     background: '#020306', grid: null, star: '#ffffff', faintStar: '#5b6270',
-    breastOutline: '#ffd9c4', breastFill: '#c98473', areola: '#8a4b50',
+    rock: '#9a8f82', rockFill: '#3d3833', crater: '#26221f',
     shot: '#ff3b30', flame: '#ffb347',
     ship: '#e9ecef', shipFill: '#6b717a',
   },
@@ -45,6 +45,27 @@ function drawDeathStar(ctx) {
   ctx.beginPath(); ctx.arc(x - 30, y - 30, 11, 0, Math.PI * 2); ctx.stroke();
   ctx.fillStyle = '#7dff8a'; ctx.beginPath(); ctx.arc(x - 30, y - 30, 2.5, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
+}
+
+function drawRock(ctx, rock, palette) {
+  // Cratered space rock; the outline jitter is stable per asteroid id.
+  const radius = RADII[rock.size];
+  ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.strokeStyle = palette.rock; ctx.fillStyle = palette.rockFill;
+  ctx.beginPath();
+  for (let vertex = 0; vertex < 11; vertex++) {
+    const angle = vertex / 11 * Math.PI * 2;
+    const r = radius * (0.8 + Math.abs(Math.sin(rock.id * 7.3 + vertex * 12.9)) * 0.22);
+    if (vertex === 0) ctx.moveTo(Math.cos(angle) * r, Math.sin(angle) * r);
+    else ctx.lineTo(Math.cos(angle) * r, Math.sin(angle) * r);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = palette.crater;
+  for (let k = 0; k < rock.size + 1; k++) {
+    const a = rock.id * 2.1 + k * 2.4;
+    const d = radius * (0.2 + 0.35 * ((k * 0.37 + rock.id * 0.11) % 1));
+    ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, radius * 0.14, 0, Math.PI * 2); ctx.fill();
+  }
 }
 
 function drawXWing(ctx, palette) {
@@ -192,7 +213,7 @@ export function createRenderer(canvas) {
     }
     ctx.lineWidth = 1.5;
     for (const rock of state.asteroids) {
-      wrapped(rock, () => drawBreasts(ctx, RADII[rock.size], palette),
+      wrapped(rock, () => starWars ? drawRock(ctx, rock, palette) : drawBreasts(ctx, RADII[rock.size], palette),
         !['survival', 'dream-rally'].includes(state.settings.mode));
     }
     ctx.fillStyle = palette.shot;

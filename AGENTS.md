@@ -8,7 +8,8 @@ Before editing src/game/, read src/game/AGENTS.md.
 
 - Keep simulation in src/game/ independent of the DOM, Canvas and wall-clock time.
 - The game now shows flying cartoon breasts in place of asteroids. Use this
-  design for every asteroid size, including fragments, in both visual themes.
+  design for every asteroid size, including fragments, in the classic and pink
+  themes. The star-wars theme draws cratered rocks instead to fit its setting.
 - Keep mission presets separate; the catalog discovers JSON files automatically.
 - Use npm ci with the committed lockfile and public registry in .npmrc.
 - Keep changes scoped to the task and preserve other contributors' work.
